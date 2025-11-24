@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Analítica Universal</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+    <script src="https://unpkg.com/algebrite@1.4.0/dist/algebrite.browser-for-mathjs.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>∫ Calculadora Analítica Universal</h1>
+                <p class="subtitle">Resuelve cualquier integral definida • Métodos analíticos y numéricos</p>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="input-panel">
+                <div class="function-display">
+                    <div class="display-title">Función a Integrar:</div>
+                    <div id="function-preview" class="function-preview">\( f(x) = x^2 \)</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="function-input">Expresión matemática f(x):</label>
+                    <input type="text" id="function-input" value="x^2" placeholder="Ingresa cualquier función matemática">
+                    <small class="hint">Soporte completo para: polinomios, trigonométricas, exponenciales, logarítmicas, racionales, etc.</small>
+                </div>
+
+                <div class="limits-group">
+                    <div class="limit-input">
+                        <label for="lower-limit">Límite inferior (a):</label>
+                        <input type="number" id="lower-limit" value="0" step="0.1">
+                    </div>
+                    <div class="limit-input">
+                        <label for="upper-limit">Límite superior (b):</label>
+                        <input type="number" id="upper-limit" value="2" step="0.1">
+                    </div>
+                </div>
+
+                <!-- Teclado Virtual Completo -->
+                <div class="virtual-keyboard">
+                    <div class="keyboard-section">
+                        <h4>Básico</h4>
+                        <div class="key-row">
+                            <button class="key-btn" data-input="x">x</button>
+                            <button class="key-btn" data-input="y">y</button>
+                            <button class="key-btn" data-input="0">0</button>
+                            <button class="key-btn" data-input="1">1</button>
+                            <button class="key-btn" data-input="2">2</button>
+                            <button class="key-btn" data-input="3">3</button>
+                        </div>
+                        <div class="key-row">
+                            <button class="key-btn" data-input="4">4</button>
+                            <button class="key-btn" data-input="5">5</button>
+                            <button class="key-btn" data-input="6">6</button>
+                            <button class="key-btn" data-input="7">7</button>
+                            <button class="key-btn" data-input="8">8</button>
+                            <button class="key-btn" data-input="9">9</button>
+                        </div>
+                    </div>
+
+                    <div class="keyboard-section">
+                        <h4>Operadores</h4>
+                        <div class="key-row">
+                            <button class="key-btn" data-input="+">+</button>
+                            <button class="key-btn" data-input="-">-</button>
+                            <button class="key-btn" data-input="*">×</button>
+                            <button class="key-btn" data-input="/">÷</button>
+                            <button class="key-btn" data-input="^">^</button>
+                            <button class="key-btn" data-input="(">(</button>
+                            <button class="key-btn" data-input=")">)</button>
+                        </div>
+                    </div>
+
+                    <div class="keyboard-section">
+                        <h4>Funciones</h4>
+                        <div class="key-row">
+                            <button class="key-btn func-btn" data-input="sqrt(">√</button>
+                            <button class="key-btn func-btn" data-input="sin(">sin</button>
+                            <button class="key-btn func-btn" data-input="cos(">cos</button>
+                            <button class="key-btn func-btn" data-input="tan(">tan</button>
+                            <button class="key-btn func-btn" data-input="log(">ln</button>
+                        </div>
+                        <div class="key-row">
+                            <button class="key-btn func-btn" data-input="exp(">exp</button>
+                            <button class="key-btn func-btn" data-input="asin(">asin</button>
+                            <button class="key-btn func-btn" data-input="acos(">acos</button>
+                            <button class="key-btn func-btn" data-input="atan(">atan</button>
+                            <button class="key-btn func-btn" data-input="abs(">abs</button>
+                        </div>
+                    </div>
+
+                    <div class="keyboard-section">
+                        <h4>Constantes</h4>
+                        <div class="key-row">
+                            <button class="key-btn const-btn" data-input="pi">π</button>
+                            <button class="key-btn const-btn" data-input="e">e</button>
+                            <button class="key-btn const-btn" data-input=".">.</button>
+                            <button class="key-btn util-btn" id="backspace-btn">⌫</button>
+                            <button class="key-btn util-btn" id="clear-btn">C</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="calculate-btn" class="btn-primary">
+                        <span class="btn-icon">∫</span>
+                        Calcular Integral
+                    </button>
+                    <button id="find-roots-btn" class="btn-secondary">
+                        <span class="btn-icon">⚡</span>
+                        Puntos de Corte
+                    </button>
+                    <button id="clear-all-btn" class="btn-outline">
+                        <span class="btn-icon">🗑️</span>
+                        Limpiar
+                    </button>
+                </div>
+
+                <div class="message-container">
+                    <div id="error-message" class="error-message"></div>
+                    <div id="success-message" class="success-message"></div>
+                </div>
+            </div>
+
+            <div class="graph-panel">
+                <div class="graph-header">
+                    <h3>Visualización Gráfica</h3>
+                    <div class="graph-controls">
+                        <button id="zoom-in" class="control-btn">+</button>
+                        <button id="zoom-out" class="control-btn">-</button>
+                        <button id="reset-view" class="control-btn">⟲</button>
+                    </div>
+                </div>
+                <div class="graph-container">
+                    <canvas id="graph"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-panel">
+            <div class="results-header">
+                <h2>📊 Resultados del Análisis</h2>
+                <div class="method-badge" id="method-badge">Analítico</div>
+            </div>
+            <div class="results-grid">
+                <div class="result-card primary">
+                    <div class="result-icon">∫</div>
+                    <div class="result-content">
+                        <div class="result-title">Integral Definida</div>
+                        <div id="area-result" class="result-value">-</div>
+                        <div id="integral-expression" class="result-expression"></div>
+                    </div>
+                </div>
+                
+                <div class="result-card secondary">
+                    <div class="result-icon">ƒ</div>
+                    <div class="result-content">
+                        <div class="result-title">Primitiva F(x)</div>
+                        <div id="primitive-result" class="result-value">-</div>
+                        <div class="result-meta">Antiderivada encontrada</div>
+                    </div>
+                </div>
+
+                <div class="result-card accent">
+                    <div class="result-icon">📐</div>
+                    <div class="result-content">
+                        <div class="result-title">Evaluación</div>
+                        <div id="evaluation-result" class="result-value">-</div>
+                        <div class="result-meta">F(b) - F(a)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="advanced-results" id="advanced-results">
+                <div class="result-card dark">
+                    <div class="result-icon">🔍</div>
+                    <div class="result-content">
+                        <div class="result-title">Análisis Avanzado</div>
+                        <div id="roots-result" class="result-value">-</div>
+                        <div class="result-meta">Puntos de corte con eje X</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="examples-panel">
+            <div class="examples-header">
+                <h3>🎯 Ejemplos Avanzados</h3>
+                <p>Prueba estas funciones complejas</p>
+            </div>
+          
+                
+                <div class="example-category">
+                    <h4>Trigonométricas Compuestas</h4>
+                    <div class="example-buttons">
+                        <button class="example-btn" data-func="sin(x^2)">sin(x²)</button>
+                        <button class="example-btn" data-func="cos(sin(x))">cos(sin(x))</button>
+                        <button class="example-btn" data-func="tan(x)*sin(x)">tan(x)·sin(x)</button>
+                    </div>
+                </div>
+                
+                <div class="example-category">
+                    <h4>Exponenciales/Log</h4>
+                    <div class="example-buttons">
+                        <button class="example-btn" data-func="exp(-x^2)">e^(-x²)</button>
+                        <button class="example-btn" data-func="x*exp(x)">x·eˣ</button>
+                        <button class="example-btn" data-func="log(x^2 + 1)">ln(x²+1)</button>
+                    </div>
+                </div>
+                
+                <div class="example-category">
+                    <h4>Funciones Especiales</h4>
+                    <div class="example-buttons">
+                        <button class="example-btn" data-func="abs(sin(x))">|sin(x)|</button>
+                        <button class="example-btn" data-func="1/(1+x^2)">1/(1+x²)</button>
+                        <button class="example-btn" data-func="sqrt(1-x^2)">√(1-x²)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
